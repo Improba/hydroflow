@@ -73,6 +73,7 @@ pub fn router(
             post(workflow::launch).layer(study_limit),
         )
         .route("/api/v1/studio/terrain/domain", post(terrain::imported))
+        .route("/api/v1/studio/terrain/map", post(terrain::map))
         .route("/api/v1/studio/terrain/ign", post(terrain::ign))
         .route("/api/v1/studio/studies/{id}", get(saved::open))
         .route("/api/v1/studio/runs/{id}", get(slices::metadata))

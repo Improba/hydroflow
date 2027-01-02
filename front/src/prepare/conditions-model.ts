@@ -1,5 +1,5 @@
 import type { components } from '../generated/openapi.ts'
-import { exact, message, t } from '../lang/index.ts'
+import { message, t } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
 import { mapGrid, readDecimal } from '../studio/grid.ts'
@@ -55,7 +55,7 @@ export function updateInitialWater(study: Study, draft: WaterDraft): Study {
 }
 
 export function roughnessDraft(roughness?: Roughness): RoughnessDraft {
-  return { n: exact(roughness?.n ?? ''), source: roughness?.source ?? '' }
+  return { n: String(roughness?.n ?? ''), source: roughness?.source ?? '' }
 }
 
 function readRoughness(draft: RoughnessDraft, label: Said): Roughness {
@@ -192,12 +192,12 @@ export function signalDraft(signal?: Signal): SignalDraft {
   if (signal && 'series' in signal) {
     return {
       mode: 'series',
-      constant: exact(signal.series.samples[0]?.value ?? ''),
+      constant: String(signal.series.samples[0]?.value ?? ''),
       interpolation: signal.series.interpolation,
       samples: signal.series.samples.map(({ time_s, value }) => `${time_s}, ${value}`).join('\n'),
     }
   }
-  return { mode: 'constant', constant: exact(signal?.constant ?? ''), interpolation: 'linear', samples: '' }
+  return { mode: 'constant', constant: String(signal?.constant ?? ''), interpolation: 'linear', samples: '' }
 }
 
 export function readSignal(draft: SignalDraft, label: Said, greaterThan?: number, advice: Said = () => ''): Signal {
@@ -300,14 +300,14 @@ export function readBoundary(draft: BoundaryDraft, condition: BoundaryCondition 
     return { kind: 'hydraulic', value: { river_level: { stage_m } } }
   }
   if (draft.type === 'normal_depth') {
-    const slope = readSlope(draft.outletSlope ?? exact(current.outletSlope ?? ''), texts => texts.conditions.errors.outletSlope)
+    const slope = readSlope(draft.outletSlope ?? String(current.outletSlope ?? ''), texts => texts.conditions.errors.outletSlope)
     return { kind: 'hydraulic', value: { normal_depth: { slope } } }
   }
   if (draft.type === 'river_inflow') {
     const discharge_m3_s = !draft.river && current.river ? current.river : readSignal(draft.river ?? signalDraft(), named('river'))
     const values = 'constant' in discharge_m3_s ? [discharge_m3_s.constant] : discharge_m3_s.series.samples.map(({ value }) => value)
     if (values.some(value => value < 0)) throw failure(errors => errors.dischargeSign)
-    const text = draft.inletSlope ?? exact(current.inletSlope ?? '')
+    const text = draft.inletSlope ?? String(current.inletSlope ?? '')
     const slope = text.trim() ? { slope: readSlope(text, texts => texts.conditions.errors.riverSlope) } : {}
     return { kind: 'hydraulic', value: { river_inflow: { discharge_m3_s, ...slope } } }
   }

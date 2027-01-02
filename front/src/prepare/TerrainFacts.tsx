@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { exact, t } from '../lang/index.ts'
 import { number } from '../studio/grid.ts'
+import { NumberInput } from '../studio/ui.tsx'
 import { bedText, extentFields, readBed, terrainExtent } from './terrain.ts'
 import type { Bed, Extent, TerrainFacts, TerrainProvenance } from './terrain.ts'
 
@@ -57,8 +58,8 @@ export function TerrainFactsPanel({ facts }: { facts: TerrainFacts }) {
     <details className="terrain-grid-details terrain-evidence">
       <summary>{s.placement}</summary>
       <dl className="terrain-facts">
-        <dt>{s.easting}</dt><dd>{s.between(number(bounds.min_easting_m), number(bounds.max_easting_m))}</dd>
-        <dt>{s.northing}</dt><dd>{s.between(number(bounds.min_northing_m), number(bounds.max_northing_m))}</dd>
+        <dt>{s.easting}</dt><dd>{s.between(exact(bounds.min_easting_m), exact(bounds.max_easting_m))}</dd>
+        <dt>{s.northing}</dt><dd>{s.between(exact(bounds.min_northing_m), exact(bounds.max_northing_m))}</dd>
         <dt>{s.registration}</dt><dd>{grid.pixel_registration === 'cell_centre' ? s.centre : s.corner}</dd>
         <dt>{s.order}</dt><dd>{grid.row_order === 'north_to_south' ? s.northFirst : s.southFirst}</dd>
       </dl>
@@ -105,7 +106,7 @@ export function TerrainExtentFields({ initial, rationale }: { initial?: Extent; 
   return <fieldset className="terrain-extent">
     <legend>{s.title}</legend>
     <div className="terrain-pairs">{extentFields.map(key => <label className="editor-field" key={key}>{s.fields[key]}
-      <input name={key} inputMode="decimal" autoComplete="off" required defaultValue={initial && exact(initial[key])}
+      <NumberInput name={key} required initial={initial && String(initial[key])}
         data-default={initial && exact(initial[key])} data-rationale={initial ? rationale : undefined}
         aria-describedby={rationale ? id : undefined} />
     </label>)}</div>

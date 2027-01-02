@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { exact, say, t } from '../lang/index.ts'
+import { say, t } from '../lang/index.ts'
 import type { MapCell } from '../map/grid.ts'
 import type { Study } from '../studio/api.ts'
 import { readDecimal } from '../studio/grid.ts'
+import { NumberInput } from '../studio/ui.tsx'
 import { observationError } from './geometry.ts'
 import type { Point, Probe, Section } from './geometry.ts'
 
@@ -14,7 +15,7 @@ export type ObservationDraft =
 type CoordinateFields = [easting: string, northing: string]
 
 function fields(point?: Point): CoordinateFields {
-  return point ? [exact(point.easting_m), exact(point.northing_m)] : ['', '']
+  return point ? [String(point.easting_m), String(point.northing_m)] : ['', '']
 }
 
 function point([easting, northing]: CoordinateFields): Point {
@@ -36,15 +37,15 @@ function PointFields({ place, coordinates, original, selected, onChange }: Point
     <div className="geometry-coordinate-pair">
       <label className="editor-field">
         {s.easting(s.places[place])}
-        <input {...saved} inputMode="decimal" value={coordinates[0]} onChange={event => onChange([event.target.value, coordinates[1]])} />
+        <NumberInput {...saved} value={coordinates[0]} change={value => onChange([value, coordinates[1]])} />
       </label>
       <label className="editor-field">
         {s.northing(s.places[place])}
-        <input {...saved} inputMode="decimal" value={coordinates[1]} onChange={event => onChange([coordinates[0], event.target.value])} />
+        <NumberInput {...saved} value={coordinates[1]} change={value => onChange([coordinates[0], value])} />
       </label>
     </div>
     <button className="button geometry-use-cell" type="button" disabled={!selected} onClick={() => {
-      if (selected) onChange([exact(selected.x), exact(selected.y)])
+      if (selected) onChange([String(selected.x), String(selected.y)])
     }}>{s.useCell[place]}</button>
   </div>
 }

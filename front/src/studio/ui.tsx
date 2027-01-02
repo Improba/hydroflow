@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef } from 'react'
-import type { ReactNode, RefObject } from 'react'
-import { t } from '../lang/index.ts'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { ComponentProps, ReactNode, RefObject } from 'react'
+import { currentLanguage, shownNumber, t, typedNumber } from '../lang/index.ts'
 import { Icon } from './Icon.tsx'
 import type { IconName } from './Icon.tsx'
 
@@ -43,4 +43,18 @@ export function Dialog({ title, close, children, className = '', closeText, clos
       {children}
     </dialog>
   )
+}
+
+type NumberInputProps = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & { value?: string; initial?: string; change?: (value: string) => void }
+
+/** Every box for a number. It gives the text as `typedNumber` keeps it, and a form reads that text under its name. */
+export function NumberInput({ value: given, initial = '', change, name, ...input }: NumberInputProps) {
+  const [typed, setTyped] = useState({ value: initial, text: '', language: '' })
+  const value = given ?? typed.value
+  const same = typed.value === value && typed.language === currentLanguage()
+  return <><input type="text" inputMode="decimal" autoComplete="off" {...input} value={same ? typed.text : shownNumber(value)} onChange={event => {
+    const text = event.currentTarget.value
+    setTyped({ value: typedNumber(text), text, language: currentLanguage() })
+    change?.(typedNumber(text))
+  }} />{name && <input type="hidden" name={name} value={value} />}</>
 }

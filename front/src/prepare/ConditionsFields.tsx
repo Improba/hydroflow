@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { say, t } from '../lang/index.ts'
+import { NumberInput } from '../studio/ui.tsx'
 
 export function useConditionsDraft<T>(onPending: (pending: boolean) => void) {
   const [draft, setDraft] = useState<T>()
@@ -59,8 +60,7 @@ export function ConditionNumber({ id, label, rationale, value, edit }: {
   edit: (value: string) => void
 }) {
   return <ConditionField id={id} label={label} rationale={rationale}>
-    <input id={id} type="text" inputMode="decimal" value={value}
-      onChange={event => edit(event.target.value)} {...prefilled(id, rationale)} />
+    <NumberInput id={id} value={value} change={edit} {...prefilled(id, rationale)} />
   </ConditionField>
 }
 

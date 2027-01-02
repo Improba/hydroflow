@@ -1,5 +1,5 @@
 import type { components } from '../generated/openapi.ts'
-import { exact, format, message, plain, t } from '../lang/index.ts'
+import { exact, format, isCode, message, plain, t } from '../lang/index.ts'
 import type { Texts } from '../lang/index.ts'
 import { ApiError, errorMessage, json } from '../studio/api.ts'
 import { number, readDecimal } from '../studio/grid.ts'
@@ -124,7 +124,7 @@ export class DraftSession {
     const entry = this.entries[answer]!
     entry.base = this.saved(answer)
     entry.conflict = false
-    return this.commit(answer)
+    return answer === 'terrain' ? this.choose(entry.value as ChosenGround) : this.commit(answer)
   }
   private stop(entry: Pending, reason?: string) {
     entry.state = 'stopped'
@@ -133,12 +133,22 @@ export class DraftSession {
     return false
   }
 
-  /** Chooses a ground. The server says first what would fall outside, and then the person decides. */
-  async choose(ground: ChosenGround, sure = false) {
-    const lost = sure ? [] : await this.next(() => this.lost(ground))
-    this.warning = lost.length ? { ground, lost } : null
-    this.tell()
-    if (lost.length) return false
+  /** Chooses a ground. The server says first what would fall outside, and then the person decides. `accepted` is what
+   * the person agreed to lose. An answer given since then is asked about too. */
+  async choose(ground: ChosenGround, accepted: AnswerName[] = []) {
+    let lost: AnswerName[]
+    try {
+      lost = await this.next(() => this.lost(ground))
+    } catch (error) {
+      const entry: Pending = this.entries.terrain = { typed: {}, value: ground, base: this.saved('terrain'), state: 'stopped' }
+      return this.stop(entry, errorMessage(error))
+    }
+    const asks = lost.some(name => !accepted.includes(name))
+    this.warning = asks ? { ground, lost } : null
+    if (asks) {
+      this.discard('terrain')
+      return false
+    }
     this.enter('terrain', { typed: {}, value: ground })
     return this.commit('terrain')
   }
@@ -146,7 +156,7 @@ export class DraftSession {
     this.warning = null
     this.tell()
   }
-  private async lost(terrain: ChosenGround) {
+  private async lost(terrain: ChosenGround): Promise<AnswerName[]> {
     const { view } = this
     const aside: string[] = ['name', ...steps.ground]
     if (!view || Object.keys(view.answers).every(name => aside.includes(name))) return []
@@ -155,8 +165,9 @@ export class DraftSession {
     try {
       const { missing } = await this.call<DraftView>('/answer', { draft_id: view.draft_id, version: view.version, answers: { terrain }, preview: true })
       return missing.map(item => item.answer as AnswerName).filter(name => name !== 'terrain' && !view.missing.some(item => item.answer === name))
-    } catch {
-      return [] // Saving meets the same refusal and shows it beside the answer.
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 409 || !await this.reread(view.draft_id)) throw error
+      return await this.lost(terrain)
     } finally {
       this.sending--
     }
@@ -257,11 +268,24 @@ export function readValue(value: string, text = false, unit?: number): Entry {
 }
 /** A saved answer as its box shows it. */
 export function showValue(saved: string | number | undefined, unit = 1) {
-  return typeof saved === 'number' ? exact(Number((saved / unit).toPrecision(unit > 1 ? 6 : 15))) : saved ?? ''
+  return String(typeof saved === 'number' ? saved / unit : saved ?? '')
 }
+/** Hours, minutes or seconds: the largest that gives a duration in a whole number. */
+export const timeUnit = (seconds: number) => [3600, 60].find(unit => seconds % unit === 0) ?? 1
+export const exactDuration = (seconds: number) => `${exact(seconds / timeUnit(seconds))} ${{ 3600: 'h', 60: 'min' }[timeUnit(seconds)] ?? 's'}`
 
-/** What the server asks about a saved ground: it has too many cells. */
-export const tooLarge = (view: DraftView) => view.missing.some(item => item.answer === 'terrain') && !!view.ground
+/** What the server asks about a saved ground: it has too many cells. A ground with holes can be drawn. */
+export const tooLarge = (view: DraftView) => !!view.ground
+  && view.missing.some(item => item.answer === 'terrain' && !isCode(item.message, 'terrain_missing_cells'))
+
+type Cell = { row: number; column: number }
+/** The ground from one cell of the map to another, counted in whole cells. */
+export function areaBetween({ extent: { min_easting_m: west, max_northing_m: north }, cell_size_m: size }: NonNullable<DraftView['ground']>, a: Cell, b: Cell) {
+  return {
+    min_easting_m: west + Math.min(a.column, b.column) * size, max_easting_m: west + (Math.max(a.column, b.column) + 1) * size,
+    min_northing_m: north - (Math.max(a.row, b.row) + 1) * size, max_northing_m: north - Math.min(a.row, b.row) * size,
+  }
+}
 
 /** The places that another ground left outside. They can only be removed together. */
 export function outside({ ground, answers }: DraftView) {
@@ -342,7 +366,7 @@ export function summary({ answers, ground, openings, missing }: DraftView, step:
     return answers.friction?.kind === 'roughness' ? run.roughness(exact(answers.friction.manning_n), answers.friction.source) : friction.none
   }
   if (step === 'question') {
-    return run.question(duration(answers.duration_s!), exact(answers.depth_threshold_m!), answers.places!.length)
+    return run.question(exactDuration(answers.duration_s!), exact(answers.depth_threshold_m!), answers.places!.length)
   }
   const [into, out] = ['river', 'outlet'].map(answer => {
     const open = openings.find(item => item.answer === answer)

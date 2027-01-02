@@ -137,7 +137,14 @@ fn inward(axis: GridAxis, min: f64, max: f64) -> Result<Range<u32>, TerrainError
     let ascending = axis.increment_m() > 0.0;
     let (a, b) = (axis.edge(0), axis.edge(last));
     let (low, high) = (a.min(b), a.max(b));
-    let [from, to] = [min, max].map(|limit| to_edge(limit, low, high, axis.increment_m().abs()));
+    let [from, to] = [min, max].map(|limit| {
+        let limit = to_edge(limit, low, high, axis.increment_m().abs());
+        // Sums of decimal sizes reach an edge within their last digits. They mean that edge.
+        let nearest = ((limit - a) / axis.increment_m()).round();
+        let edge = axis.edge((nearest as u32).min(last));
+        let close = (edge - limit).abs() <= 4.0 * f64::EPSILON * limit.abs();
+        if close { edge } else { limit }
+    });
     let (near, far) = if ascending { (from, to) } else { (to, from) };
     let outside = || TerrainError::new(fill(OUTSIDE, &[&min, &max, &low, &high]));
     let start = axis.cell_at(near).ok_or_else(outside)?;

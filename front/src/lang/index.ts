@@ -63,6 +63,13 @@ export function exact(value: number | string) {
   return language === 'fr' ? String(value).replace('.', ',') : String(value)
 }
 
+/** What a person types for a number, kept with a decimal point. Only here does the language decide how a text reads,
+ * so a later change of language never reads it again. A comma that could mean two values stays, and no number has one. */
+export const typedNumber = (text: string) => language === 'fr' && /^[^.,]*,[^.,]*$/u.test(text) ? text.replace(',', '.') : text
+
+/** The same text for its box. */
+export const shownNumber = (text: string) => text.includes(',') ? text : exact(text)
+
 /** A measure of a sentence of the server, with all its digits. */
 export const figure = (value = '') => exact(Number(value))
 

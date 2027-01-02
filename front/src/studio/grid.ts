@@ -1,4 +1,4 @@
-import { currentLanguage, format, t } from '../lang/index.ts'
+import { format, t } from '../lang/index.ts'
 import type { Study } from './api.ts'
 
 type Gridded = Pick<Study, 'domain'>
@@ -55,10 +55,9 @@ export function number(value: number) {
     ? { maximumSignificantDigits: 6, notation: 'scientific' } : { maximumSignificantDigits: 9 })
 }
 
-/** The only reading of a number that a person types: one decimal point, and spaces between thousands. French also takes
- * a decimal comma. English refuses every comma, as 1,234 would be a guess. NaN for any other text. */
+/** The only reading of a number that a person typed, as `typedNumber` keeps it: one decimal point, and spaces between
+ * thousands. NaN for any other text. */
 export function readDecimal(text: string) {
-  const shape = /^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/iu
-  const unclear = currentLanguage() === 'en' && text.includes(',')
-  return !unclear && shape.test(text.trim()) ? Number(text.replace(/\s/gu, '').replace(',', '.')) : NaN
+  const shape = /^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu
+  return shape.test(text.trim()) ? Number(text.replace(/\s/gu, '')) : NaN
 }

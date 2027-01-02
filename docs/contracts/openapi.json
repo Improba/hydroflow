@@ -3802,6 +3802,14 @@
               }
             ]
           },
+          "missing_cells": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "rows": {
             "$ref": "#/components/schemas/OutputCount"
           }

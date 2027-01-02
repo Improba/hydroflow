@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { readChoice, sentence } from './draft/draft.ts'
-import { exact, firstLanguage, learn, message, plain, say, setLanguage } from './lang/index.ts'
+import { exact, firstLanguage, learn, message, plain, say, setLanguage, shownNumber, typedNumber } from './lang/index.ts'
 import { fr } from './lang/fr/index.ts'
 import { number, readDecimal } from './studio/grid.ts'
 
@@ -26,17 +26,25 @@ test('numbers follow the language and can be typed again', () => {
   assert.deepEqual([number(1234.5), exact(0.002)], ['1\u202f234.5', '0.002'])
   setLanguage('fr')
   assert.deepEqual([number(1234.5), exact(0.002)], ['1\u202f234,5', '0,002'])
+  const typed = (text: string) => readDecimal(typedNumber(text))
   for (const language of ['en', 'fr'] as const) {
     setLanguage(language)
     for (const value of [9.81, 1234.5, 1234, -0.00025, 1e-7, 240000, 1003000.25, 6273999.75]) {
-      assert.deepEqual([readDecimal(number(value)), readDecimal(exact(value))], [value, value])
+      assert.deepEqual([number(value), exact(value)].map(typed), [value, value])
     }
     // A comma separates thousands for some English readers: it is never guessed.
     const comma = (value: number) => language === 'fr' ? value : NaN
-    assert.deepEqual(['9,81', '9.81', '1 234,5', '1234.5', '1,234', '2,5e-3'].map(readDecimal),
+    assert.deepEqual(['9,81', '9.81', '1 234,5', '1234.5', '1,234', '2,5e-3'].map(typed),
       [comma(9.81), 9.81, comma(1234.5), 1234.5, comma(1.234), comma(0.0025)])
-    for (const unclear of ['1,234.5', '1.234,5', '1,234,567', '1.234.567', '12 5', '1 23', '', 'm']) assert.ok(Number.isNaN(readDecimal(unclear)), unclear)
+    for (const unclear of ['1,234.5', '1.234,5', '1,234,567', '1.234.567', '12 5', '1 23', '', 'm']) assert.ok(Number.isNaN(typed(unclear)), unclear)
   }
+  // A text reads in the language where it was typed, whatever the language when it is saved.
+  const french = typedNumber('50,5')
+  setLanguage('en')
+  const english = typedNumber('1,234')
+  assert.deepEqual([readDecimal(french), shownNumber(french)], [50.5, '50.5'])
+  setLanguage('fr')
+  assert.deepEqual([readDecimal(english), shownNumber(english), shownNumber(french)], [NaN, '1,234', '50,5'])
   const reading = { max_depth_m: 1.2, max_depth_time_s: 90, elapsed_s: 900, quality: 'complete', thresholds: [] }
   assert.match(sentence(reading as unknown as Parameters<typeof sentence>[0]), /1,20\u00a0m, 90 s après le départ/u)
 })

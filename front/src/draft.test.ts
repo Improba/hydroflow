@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DraftSession, estimated, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary, without } from './draft/draft.ts'
+import { areaBetween, DraftSession, estimated, exactDuration, outside, readChoice, reachBetween, readValue, resumeStep, sentence, showValue, summary, timeUnit, without } from './draft/draft.ts'
 import type { DraftView } from './draft/draft.ts'
 import { ApiError } from './studio/api.ts'
 
@@ -25,6 +25,7 @@ async function open(answers: DraftView['answers'], ...missing: string[]) {
     const { version, answers: given, preview } = body as { version: number; answers: DraftView['answers']; preview?: boolean }
     if (path !== '/read' && version !== server.now.version) throw new ApiError(409, 'older version')
     if (path === '/finish') return { resolved_study_sha256: `study-${version}` } as T
+    if (preview && server.broken) throw new Error('No connection')
     if (preview) return draft(version, server.now.answers, ...server.seen) as T
     if (path === '/answer') {
       server.sent.push(given)
@@ -45,7 +46,11 @@ test('60 minutes stay 60 minutes once saved, and the unit never changes by itsel
   await session.commit('duration_s')
   assert.equal(server.now.answers.duration_s, 3600)
   assert.deepEqual(session.typed('duration_s')?.typed, { value: '60', unit: '60' })
-  assert.deepEqual([showValue(3600, 60), showValue(3600, 3600)], ['60', '1'])
+  for (const seconds of [1, 90, 3600, 5400, 600_001, 86_400, 10_000_020]) {
+    assert.equal(readValue(showValue(seconds, timeUnit(seconds)), false, timeUnit(seconds)).value, seconds)
+  }
+  assert.deepEqual([600_001, 5400, 7200].map(exactDuration), ['600001 s', '90 min', '2 h'])
+  assert.equal(readValue(showValue(6599997.751)).value, 6599997.751)
 })
 
 test('what is typed never silently replaces an answer changed elsewhere', async () => {
@@ -115,7 +120,14 @@ test('a ground that leaves an answer outside waits for the person, and a harmles
   server.seen = ['river']
   assert.equal(await session.choose(part), false)
   assert.deepEqual([session.warning?.lost, server.sent, server.now.version], [['river'], [], 1])
-  assert.equal(await session.choose(part, true), true)
+  server.broken = true
+  assert.equal(await session.choose(part), false)
+  assert.deepEqual([session.unsaved, session.entries.terrain?.message, server.sent], [['terrain'], 'No connection', []])
+  server.broken = false
+  server.seen = ['river', 'outlet']
+  assert.equal(await session.choose(part, ['river']), false)
+  assert.deepEqual(session.warning?.lost, ['river', 'outlet'])
+  assert.equal(await session.choose(part, session.warning!.lost), true)
   assert.deepEqual([session.warning, server.now.answers.terrain], [null, part])
   server.seen = []
   assert.equal(await session.choose({ artefact_sha256: 'whole' }), true)
@@ -156,6 +168,11 @@ test('an estimated time reads like a person would say it', () => {
 test('two clicks near an edge give whole cells of that edge', () => {
   assert.deepEqual(reachBetween(ground, { x: 2.5, y: 112.5 }, { x: 7.5, y: 97.5 }), { edge: 'west', from_m: 95, to_m: 115 })
   assert.equal(reachBetween(ground, { x: 150, y: 100 }, { x: 150, y: 95 }), null)
+})
+
+test('two cells of the map give every whole cell between them', () => {
+  const { min_northing_m: south, max_northing_m: north, ...sides } = areaBetween({ ...ground, cell_size_m: 0.1 }, { row: 13, column: 2 }, { row: 3, column: 2 })
+  assert.deepEqual([Math.round((north - south) / 0.1), sides], [11, { min_easting_m: 0.2, max_easting_m: 3 * 0.1 }])
 })
 
 test('a place that was still above the depth at the end says so', () => {

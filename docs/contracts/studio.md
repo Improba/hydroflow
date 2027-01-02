@@ -38,8 +38,9 @@ identifiers and the names that a person gave stay the same.
 
 Every displayed number can be copied and typed again. Spaces can group
 thousands. French takes a decimal comma or point. English takes a point and
-refuses every comma, as `1,234` could mean two values. A change of language
-never changes a typed or saved value.
+refuses every comma, as `1,234` could mean two values. A text keeps
+the reading of the language where it was typed: a change of language never
+makes it valid, invalid or different.
 
 The texts are in `front/src/lang/en` and `front/src/lang/fr`. The English
 list sets the keys, so a text missing in French stops the compilation.
@@ -66,6 +67,7 @@ These routes support the built frontend. Paths are relative to
 | POST | `/validate` | Validate a full study and return its resolved digest |
 | POST | `/estimate` | Estimate the resources and duration of a full study |
 | POST | `/launch` | Launch a full study using its validated digest |
+| POST | `/terrain/map` | The same request, for a drawing: missing heights are `null` |
 | POST | `/terrain/domain` | Prepare a study domain from a verified imported artefact |
 | POST | `/terrain/ign` | Prepare a study domain using the pinned IGN catalogue |
 | GET | `/runs/{run_id}` | Read the published archive metadata described below |

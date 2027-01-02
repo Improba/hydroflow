@@ -76,7 +76,7 @@ function Part({ chosen }: { chosen: ChosenGround }) {
   return <form className="draft-boxes" onSubmit={event => void keep(event)}>
     {!tooLarge(view!) && <button type="button" className="button" disabled={aim?.answer === 'terrain'} onClick={() => setAim({ answer: 'terrain' })}>{t.show}</button>}
     <small>{t.type}</small>
-    <div className="draft-limits">{sides.map(([side, limit]) => <Box key={side} label={t[side]} value={typed[side] ?? exact(extent[limit])}
+    <div className="draft-limits">{sides.map(([side, limit]) => <Box key={side} label={t[side]} value={typed[side] ?? String(extent[limit])}
       change={value => setTyped({ ...typed, [side]: value })} />)}</div>
     {problem && <p className="editor-error" role="alert">{plain(problem)}</p>}
     <button type="submit" className="button" disabled={session.busy}>{t.keepPart}</button>
@@ -87,25 +87,30 @@ function Part({ chosen }: { chosen: ChosenGround }) {
 function Shape({ chosen }: { chosen: ChosenGround }) {
   const { session, view } = useDraft()
   const t = texts().draft.ground
-  const { cell_sizes: sizes = [], cell_size_m: size } = view!.ground!
+  const { cell_sizes: fitting = [], cell_size_m: size, columns, rows, extent } = view!.ground!
   const large = tooLarge(view!)
   const { requested_extent: part, ...whole } = chosen
+  const block = chosen.block_size ?? 1
+  const sizes = large || fitting.some(item => item.cell_size_m === size) ? fitting : [{ block_size: block, cell_size_m: size, cells: columns * rows }, ...fitting]
+  // Another size starts from the part shown, not from the one once asked.
+  const shown = part ? { ...chosen, requested_extent: extent } : chosen
+  const count = (next: number, cells: number) => part ? Math.floor(columns * block / next) * Math.floor(rows * block / next) : cells
   const cells = <div className="draft-boxes">
     <div className="draft-actions">{sizes.map(({ block_size, cell_size_m, cells }) => <button key={block_size} type="button" className="button"
-      aria-pressed={!large && cell_size_m === size} title={t.count(number(cells))} disabled={session.busy}
-      onClick={() => void session.choose({ ...chosen, block_size })}>{t.size(number(cell_size_m))}</button>)}</div>
+      aria-pressed={!large && cell_size_m === size} title={t.count(number(count(block_size, cells)))} disabled={session.busy}
+      onClick={() => void session.choose({ ...shown, block_size })}>{t.size(number(cell_size_m))}</button>)}</div>
     <small>{t.effect}</small>
   </div>
   if (session.warning) {
     const { ground, lost } = session.warning
     return <div className="draft-caution" role="alert"><p>{t.lost(lost.map(name => texts().draft.answers[name]).join(', '))}</p>
-      <div className="draft-actions"><button type="button" className="button" onClick={() => void session.choose(ground, true)}>{t.sure}</button>
+      <div className="draft-actions"><button type="button" className="button" onClick={() => void session.choose(ground, lost)}>{t.sure}</button>
         <button type="button" className="button primary" onClick={() => session.keepGround()}>{t.stay}</button></div></div>
   }
   return <>
     {large ? <><strong>{sizes.length ? t.large : t.long}</strong>{sizes.length ? cells : <Part chosen={chosen} />}</> : <>
       <details className="draft-more"><summary>{part && sizes[0] && sizes[0].cell_size_m < size ? t.finer : t.resize}</summary>{cells}</details>
-      <details className="draft-more"><summary>{t.part}</summary><Part chosen={chosen} /></details></>}
+      <details className="draft-more" open={view!.missing.some(item => item.answer === 'terrain')}><summary>{t.part}</summary><Part chosen={chosen} /></details></>}
     {part && <button type="button" className="button" disabled={session.busy} onClick={() => void session.choose(whole)}>{t.whole}</button>}
   </>
 }
@@ -121,7 +126,7 @@ function Ground() {
   const heights = [ground.lowest_m, ground.highest_m].map(height => number(Number((height ?? 0).toFixed(1)))) as [string, string]
   return <>
     <div className="draft-answer"><p className="draft-fact">{t.facts(!!chosen?.requested_extent, ...groundSize(ground), ...heights)}
-      {chosen?.requested_extent && <small>{t.limits(number(west), number(east), number(south), number(north))}</small>}</p>
+      {chosen?.requested_extent && <small>{t.limits(exact(west), exact(east), exact(south), exact(north))}</small>}</p>
       {chosen && <Shape chosen={chosen} />}
       <button type="button" className="button" id="answer-terrain" onClick={() => setReplacing(true)}>{t.replace}</button>
       <Problem answer="terrain" /></div>
@@ -230,7 +235,7 @@ function Places() {
 function Question() {
   const t = texts().draft.question
   return <>
-    <Value answer="duration_s" label={t.duration} units={[{ label: t.min, size: 60 }, { label: t.h, size: 3600 }]} />
+    <Value answer="duration_s" label={t.duration} units={[{ label: t.min, size: 60 }, { label: t.h, size: 3600 }, { label: t.s, size: 1 }]} />
     <Value answer="depth_threshold_m" label={t.threshold} />
     <Places />
   </>

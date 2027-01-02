@@ -14,7 +14,7 @@ export const server = {
   level_below_ground: null, slope_needs_roughness: null, threshold_too_small: null,
   label: () => 'Enter a short text, 160 characters at most.',
   positive_number: () => 'Enter a number above zero.',
-  terrain_missing_cells: () => 'This ground has gaps. Choose a file with heights everywhere.',
+  terrain_missing_cells: (cells: string) => `This ground has ${figure(cells)} cells without a height. Keep a part without gaps.`,
   terrain_date: () => 'Enter the date as 2026, 2026-03 or 2026-03-13.',
   terrain_vertical_missing: () => 'Studio reads heights in metres measured from NGF-IGN69 only.',
   terrain_vertical: () => 'Studio reads heights in metres measured from NGF-IGN69 only.',

@@ -1476,6 +1476,8 @@ export interface components {
             extent: components["schemas"]["OutputArea"];
             highest_m: components["schemas"]["OutputFinite"] | null;
             lowest_m: components["schemas"]["OutputFinite"] | null;
+            /** Format: uint64 */
+            missing_cells?: number | null;
             rows: components["schemas"]["OutputCount"];
         };
         /** @description Per-cell hazard values taken over every accepted solver step. */

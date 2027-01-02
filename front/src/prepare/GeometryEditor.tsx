@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { message, say, t } from '../lang/index.ts'
+import { exact, message, say, t } from '../lang/index.ts'
 import type { MapCell } from '../map/StudioMap.tsx'
 import type { MapBounds } from '../map/geometry-overlay.ts'
 import type { Study } from '../studio/api.ts'
@@ -24,7 +24,7 @@ function cellLabel(cell: MapCell) {
 }
 
 function location(point: Point) {
-  return t().prepare.geometry.place(number(point.easting_m), number(point.northing_m))
+  return t().prepare.geometry.place(exact(point.easting_m), exact(point.northing_m))
 }
 
 export function GeometryEditor({ study, change, locked, selected, onPendingChange, onCropPreview }: Props) {

@@ -62,7 +62,7 @@ export function ConditionsSignal({ id, label, unit, value, original, edit, help 
       ? s.first : undefined
 
   function changeMode(mode: SignalDraft['mode']) {
-    const samples = value.samples || (value.constant ? `0, ${value.constant.replace(',', '.')}` : '')
+    const samples = value.samples || (value.constant ? `0, ${value.constant}` : '')
     edit({ ...value, mode, samples })
   }
 

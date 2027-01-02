@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { message, t } from '../lang/index.ts'
+import { NumberInput } from '../studio/ui.tsx'
 import { BedFields, readBedForm, TerrainExtentFields, TerrainFactsPanel } from './TerrainFacts.tsx'
 import { ignDomain, importedDomain, importFacts, inspectTerrain } from './terrain-api.ts'
 import { readExtent, readSize, reyranExtent, terrainExtent } from './terrain.ts'
@@ -109,7 +110,7 @@ export function TerrainImport({ disabled, run, prepare, dirty }: SourceProps) {
             {crop && <TerrainExtentFields initial={terrainExtent(imported.report.grid)}
               rationale={s.edges} />}
             <label className="editor-field"><span id={`${id}-block-label`}>{s.block}</span>
-              <input name="block_size" aria-labelledby={`${id}-block-label`} aria-describedby={`${id}-block-help`} inputMode="decimal" required defaultValue="1"
+              <NumberInput name="block_size" aria-labelledby={`${id}-block-label`} aria-describedby={`${id}-block-help`} required initial="1"
                 data-default="1" data-rationale={s.blockHelp} />
               <small className="editor-note" id={`${id}-block-help`}>{s.blockHelp}</small>
             </label>
@@ -146,7 +147,7 @@ export function TerrainIgn({ disabled, run, prepare, dirty }: SourceProps) {
         <TerrainExtentFields key={sample} initial={sample ? reyranExtent : undefined}
           rationale={sample ? s.sampleNote : undefined} />
         <label className="editor-field"><span id={`${id}-size-label`}>{s.size}</span>
-          <input name="cell_size_m" aria-labelledby={`${id}-size-label`} aria-describedby={`${id}-size-help`} inputMode="decimal" required defaultValue="5"
+          <NumberInput name="cell_size_m" aria-labelledby={`${id}-size-label`} aria-describedby={`${id}-size-help`} required initial="5"
             data-default="5" data-rationale={s.sizeHelp} />
           <small className="editor-note" id={`${id}-size-help`}>{s.sizeHelp}</small>
         </label>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { exact, t } from '../lang/index.ts'
+import { t } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
 import { formatGrid, initialFields, updateInitialWater } from './conditions-model.ts'
@@ -25,7 +25,7 @@ function InitialField({ field, values, rows, columns, northFirst, draft, edit }:
   const valueId = `${id}-value`
   const gridId = `${id}-grid`
   const originalMode = uniform ? 'uniform' : 'grid'
-  const originalValue = uniform ? exact(first ?? 0) : ''
+  const originalValue = uniform ? String(first ?? 0) : ''
   const mode = draft?.mode ?? originalMode
   const inspectGrid = gridOpen || draft?.mode === 'grid'
   const originalGrid = useMemo(() => inspectGrid && values ? formatGrid(values, columns) : '', [inspectGrid, values, columns])

@@ -68,7 +68,7 @@ export const draft: Texts['draft'] = {
     source: 'D’où vient cette valeur ?',
   },
   question: {
-    duration: 'Durée à simuler', unit: 'Unité', min: 'minutes', h: 'heures', threshold: 'Compter le temps au-dessus de cette hauteur d’eau (m)',
+    duration: 'Durée à simuler', unit: 'Unité', min: 'minutes', h: 'heures', s: 'secondes', threshold: 'Compter le temps au-dessus de cette hauteur d’eau (m)',
     places: 'Lieux à suivre', placesHint: 'Vous y obtenez la hauteur d’eau maximale.',
     add: 'Ajouter un lieu', none: 'Aucun lieu pour l’instant', noneSaved: 'Aucun lieu à suivre.', name: 'Nom du lieu', easting: 'Abscisse est (m)', northing: 'Ordonnée nord (m)',
     save: 'Enregistrer ce lieu', remove: 'Retirer', removeOutside: names => `Retirer tous les lieux en dehors du terrain : ${names}`, where: 'Cliquez sur la carte, ou saisissez la position.',

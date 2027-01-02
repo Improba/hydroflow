@@ -1,12 +1,12 @@
 import { lazy, Suspense, useCallback, useMemo } from 'react'
-import { exact, plain, t as texts } from '../lang/index.ts'
+import { plain, t as texts } from '../lang/index.ts'
 import type { MapCell, StudioMapProps } from '../map/StudioMap.tsx'
 import type { MapGeometry } from '../map/geometry-overlay.ts'
-import { importedDomain } from '../prepare/terrain-api.ts'
+import { terrainMap } from '../prepare/terrain-api.ts'
 import { mapGrid, terrainValues } from '../studio/grid.ts'
 import { Message } from '../studio/ui.tsx'
 import { useResource } from '../studio/useResource.ts'
-import { reachBetween, tooLarge } from './draft.ts'
+import { areaBetween, reachBetween, tooLarge } from './draft.ts'
 import { useDraft } from './fields.tsx'
 
 const StudioMap = lazy(() => import('../map/StudioMap.tsx').then(module => ({ default: module.StudioMap })))
@@ -24,7 +24,7 @@ export function DraftMap({ result }: { result?: Shown }) {
     // The bed is asked apart. This domain only draws the map.
     const choice = { block_size: 1, ...JSON.parse(terrain ?? '{}'), bed: { kind: 'assumption', description: 'Map of the ground' } }
     if (!terrain) return null
-    const { domain } = await importedDomain(choice, signal)
+    const domain = await terrainMap(choice, signal)
     return { grid: mapGrid({ domain }), terrain: terrainValues({ domain }) }
   }, [terrain])
   const { resource } = useResource(load)
@@ -44,20 +44,16 @@ export function DraftMap({ result }: { result?: Shown }) {
   function pick(cell: MapCell, byKey?: boolean) {
     if (!aim || !ground || byKey) return
     const { answer, first } = aim
-    if (answer === 'places') session.enter(answer, { typed: { ...entries.places?.typed, easting: exact(cell.x), northing: exact(cell.y) } })
+    if (answer === 'places') session.enter(answer, { typed: { ...entries.places?.typed, easting: String(cell.x), northing: String(cell.y) } })
     if (answer === 'places' || !first) return setAim({ answer, first: cell })
     if (answer === 'terrain') {
-      const half = ground.cell_size_m / 2
       setAim(null)
-      return void session.choose({ ...view.answers.terrain!, requested_extent: {
-        min_easting_m: Math.min(first.x, cell.x) - half, max_easting_m: Math.max(first.x, cell.x) + half,
-        min_northing_m: Math.min(first.y, cell.y) - half, max_northing_m: Math.max(first.y, cell.y) + half,
-      } })
+      return void session.choose({ ...view.answers.terrain!, requested_extent: areaBetween(ground, first, cell) })
     }
     const reach = reachBetween(ground, first, cell)
     setAim(reach ? null : { answer, far: true })
     if (!reach) return
-    session.enter(answer, { kind: reach.edge, typed: { from_m: exact(reach.from_m), to_m: exact(reach.to_m) }, value: reach })
+    session.enter(answer, { kind: reach.edge, typed: { from_m: String(reach.from_m), to_m: String(reach.to_m) }, value: reach })
     void session.commit(answer)
   }
   const drawn: Shown | null = result ?? (resource.kind === 'ready' ? resource.value : null)

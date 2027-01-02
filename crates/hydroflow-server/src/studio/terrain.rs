@@ -1,6 +1,7 @@
 use axum::{Json, body::Bytes, extract::State};
 use hydroflow_app::{Error, IgnTerrain, ImportedDomain, decode_json};
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 use tokio::task::spawn_blocking;
 
 use super::Studio;
@@ -15,6 +16,10 @@ pub async fn imported(
         Ok(Json(state.app.imported_terrain_domain(request)?))
     })
     .await?
+}
+
+pub async fn map(State(state): State<Studio>, body: Bytes) -> Result<Json<Value>, ApiError> {
+    spawn_blocking(move || Ok(Json(state.app.terrain_map(decode_request(&body)?)?))).await?
 }
 
 pub async fn ign(State(state): State<Studio>, body: Bytes) -> Result<Json<IgnTerrain>, ApiError> {

@@ -10,6 +10,7 @@ use hydroflow_model::{
     study::{BedDeclaration, Domain},
 };
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 use crate::{Application, Error, Result, phrases::fill};
 
@@ -60,6 +61,18 @@ impl Application {
         let report = terrain.report.clone();
         let domain = self.study_domain(terrain, &request.artefact_sha256, request.bed)?;
         Ok(ImportedDomain { domain, report })
+    }
+
+    /// The chosen cells to draw. A cell without a height is null.
+    pub fn terrain_map(&self, request: ImportedDomainRequest) -> Result<Value> {
+        let (extent, block) = (request.requested_extent, request.block_size.unwrap_or(1));
+        let terrain = (self.read_terrain(&request.artefact_sha256)?)
+            .select(extent, block, MAX_STUDIO_CELLS)
+            .map_err(|why| Error::invalid(why.to_string()))?;
+        Ok(
+            json!({"grid": terrain.report.grid, "projected_crs": {"epsg": 2154},
+            "terrain": {"kind": "grid", "elevation_m": terrain.elevations_m}}),
+        )
     }
 
     pub(crate) fn read_terrain(&self, artefact: &Sha256) -> Result<ImportedTerrain> {
@@ -125,7 +138,7 @@ impl Application {
 }
 
 /// The cells to compute. None of them may miss its height.
-pub(crate) fn select(
+fn select(
     imported: ImportedTerrain,
     extent: Option<Extent>,
     block_size: u32,

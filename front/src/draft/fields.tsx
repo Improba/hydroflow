@@ -1,8 +1,9 @@
 import { createContext, useContext } from 'react'
+import type { ComponentProps } from 'react'
 import type { MapCell } from '../map/StudioMap.tsx'
 import { exact, plain, t as texts } from '../lang/index.ts'
-import { readDecimal } from '../studio/grid.ts'
-import { duration, readChoice, readValue, showValue } from './draft.ts'
+import { NumberInput } from '../studio/ui.tsx'
+import { exactDuration, readChoice, readValue, showValue, timeUnit, tooLarge } from './draft.ts'
 import type { AnswerName, DraftSession, DraftView, Option, Pending } from './draft.ts'
 
 /** What the next click on the map gives. */
@@ -27,11 +28,11 @@ export function Problem({ answer }: { answer: AnswerName }) {
   const t = texts().draft.refused
   const entry = entries[answer]
   // A large ground is not a mistake: its step asks for the size of the cells.
-  const wrong = answer !== 'terrain' && view?.answers[answer] !== undefined && view.missing.find(item => item.answer === answer)?.message
+  const wrong = !(answer === 'terrain' && view && tooLarge(view)) && view?.answers[answer] !== undefined && view.missing.find(item => item.answer === answer)?.message
   const message = entry ? entry.state === 'stopped' && entry.message : wrong
   const saved = view?.answers[answer]
   return message ? <div className="editor-error" role="alert" id={`problem-${answer}`}>{plain(message)}
-    {entry?.conflict && typeof saved !== 'object' && ` ${t.now(answer === 'duration_s' && saved ? duration(Number(saved)) : typeof saved === 'number' ? exact(saved) : saved)}`}
+    {entry?.conflict && typeof saved !== 'object' && ` ${t.now(answer === 'duration_s' && saved ? exactDuration(Number(saved)) : typeof saved === 'number' ? exact(saved) : saved)}`}
     {/* The box keeps the focus, or leaving it would save again and take the button away. */}
     {entry && <div className="draft-actions" onMouseDown={event => event.preventDefault()}>
       {entry.value !== undefined && <button type="button" className="button" onClick={() => void session.keep(answer)}>{entry.conflict ? t.keep : t.retry}</button>}
@@ -43,37 +44,30 @@ type BoxProps = { label: string; hint?: string; text?: boolean; value: string; i
 
 /** A box saved after a pause, or when the person leaves it or presses Enter. */
 export function Box({ label, hint, text = false, value, id, problem, change, commit }: BoxProps) {
+  const box: ComponentProps<'input'> = { id, 'aria-describedby': problem, onBlur: () => commit?.(),
+    onKeyDown: event => { if (commit && event.key === 'Enter') event.currentTarget.blur() } }
   return <label className="editor-field"><span>{label}</span>
-    <input id={id} value={value} inputMode={text ? undefined : 'decimal'} autoComplete="off" maxLength={text ? 160 : 40}
-      aria-describedby={problem} onChange={event => change(event.currentTarget.value)} 
-      onBlur={event => {
-        if (event.relatedTarget?.closest('.language-choice')) return
-        // A comma typed in French is read again in English, and refused there.
-        if (!text && value.trim() && Number.isNaN(readDecimal(value))) change(value)
-        commit?.()
-      }}
-      onKeyDown={event => { if (commit && event.key === 'Enter') event.currentTarget.blur() }} />
+    {text ? <input {...box} value={value} autoComplete="off" maxLength={160} onChange={event => change(event.currentTarget.value)} />
+      : <NumberInput {...box} value={value} maxLength={40} change={change} />}
     {hint && <small>{hint}</small>}
   </label>
 }
 
-const unitKey = 'hydroflow-time-unit'
-
-/** An answer in one box. The browser remembers the unit the person chose, which never changes by itself. */
+/** An answer in one box. The unit typed stays. A saved duration comes back in the largest unit that gives it exactly. */
 export function Value({ answer, label, hint, text, units }: {
   answer: AnswerName; label: string; hint?: string; text?: boolean; units?: { label: string; size: number }[]
 }) {
   const { session, view } = useDraft()
   const entry = session.typed(answer)
-  const unit = units && Number(entry?.typed.unit ?? localStorage.getItem(unitKey) ?? units[0]!.size)
-  const value = entry?.typed.value ?? showValue(view?.answers[answer] as string | number | undefined, unit)
+  const saved = view?.answers[answer] as string | number | undefined
+  const unit = units && Number(entry?.typed.unit ?? (saved ? timeUnit(Number(saved)) : units[0]!.size))
+  const value = entry?.typed.value ?? showValue(saved, unit)
   return <div className="draft-answer">
     <div className="draft-value">
       <Box id={`answer-${answer}`} {...{ label, hint, text, value }} problem={`problem-${answer}`}
         change={next => session.enter(answer, readValue(next, text, unit))} commit={() => void session.commit(answer)} />
       {units && <label className="editor-field"><span>{texts().draft.question.unit}</span>
         <select value={unit} onChange={event => {
-          localStorage.setItem(unitKey, event.currentTarget.value)
           session.enter(answer, readValue(value, text, Number(event.currentTarget.value)))
           void session.commit(answer)
         }}>{units.map(({ label, size }) => <option key={size} value={size}>{label}</option>)}</select>

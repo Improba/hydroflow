@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { exact, message, t } from '../lang/index.ts'
+import { message, t } from '../lang/index.ts'
 import type { Study } from '../studio/api.ts'
 import { number } from '../studio/grid.ts'
 import { ConditionActions, ConditionField, ConditionNumber, prefilled, useConditionsDraft } from './ConditionsFields.tsx'
@@ -43,7 +43,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
   const oppositeSegments = boundaries.filter(segment => segment.edge === opposite)
   const current = boundarySignals(segment?.condition)
   const modeReason = currentType && currentType === originalType ? boundaryReason(currentType, study) : undefined
-  const offset = draft?.offset ?? exact(current.offset ?? 0)
+  const offset = draft?.offset ?? String(current.offset ?? 0)
   const offsetReason = draft?.offset === undefined
     ? current.offset === undefined ? s.offsetZero : s.offsetStudy
     : undefined
@@ -115,7 +115,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
           {showSignal('river', current.river)}
           {showsInletSlope(study, current.inletSlope) && <>
             <ConditionNumber id={`${id}-inlet-slope`} label={s.riverSlope(label)}
-              value={draft?.inletSlope ?? exact(current.inletSlope ?? '')}
+              value={draft?.inletSlope ?? String(current.inletSlope ?? '')}
               edit={value => edit({ ...draft, type: 'river_inflow', inletSlope: value })} />
             <p className="editor-note">{s.inletHelp}</p>
           </>}
@@ -123,7 +123,7 @@ export function ConditionsBoundaries({ study, change, onPending }: {
         {currentType === 'river_level' && showSignal('riverStage', current.riverStage)}
         {currentType === 'normal_depth' && <>
           <ConditionNumber id={`${id}-outlet-slope`} label={s.outletSlope(label)}
-            value={draft?.outletSlope ?? exact(current.outletSlope ?? '')}
+            value={draft?.outletSlope ?? String(current.outletSlope ?? '')}
             edit={value => edit({ ...draft, type: 'normal_depth', outletSlope: value })} />
           <p className="editor-note">{s.outletHelp}</p>
         </>}

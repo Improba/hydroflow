@@ -10,6 +10,8 @@ fn terrain(root: &Path) -> String {
 
 fn stored(root: &Path, columns: u32, rows: u32, cell: f64, heights: Vec<f64>) -> String {
     let digest = "1".repeat(64);
+    // At most one cell without a height, the first.
+    let holes = heights.iter().filter(|height| height.is_nan()).count();
     let [low, high] = [f64::min, f64::max].map(|pick| heights.iter().copied().reduce(pick));
     let artefact = json!({
         "report": {
@@ -26,7 +28,7 @@ fn stored(root: &Path, columns: u32, rows: u32, cell: f64, heights: Vec<f64>) ->
                 "horizontal_reference": "epsg_geo_key", "transformations": []
             },
             "quality": {
-                "valid_cells": heights.len(), "missing_cells": 0, "rows_with_missing_cells": 0,
+                "valid_cells": heights.len() - holes, "missing_cells": holes, "rows_with_missing_cells": holes,
                 "no_data": {"kind": "value", "value": -9999.0},
                 "min_elevation_m": low, "max_elevation_m": high
             }
@@ -370,6 +372,35 @@ fn a_ground_too_large_asks_for_an_area_or_larger_cells() {
             .find(|item| item["answer"] == answer)
             .unwrap();
         assert!(again["message"].as_str().unwrap().contains(message));
+    }
+}
+
+#[test]
+fn holes_count_only_in_the_part_kept_and_a_part_shown_comes_back_whole() {
+    let mut client = Session::start("draft-holes");
+    let heights = (0..1200).map(|k| if k == 0 { f64::NAN } else { 10.0 });
+    let artefact = stored(&client.root, 40, 30, 0.1, heights.collect());
+    let whole = json!({"answers": {"terrain": {"artefact_sha256": artefact}}});
+    let view = plans::structured(client.call("draft_create", &whole.to_string()));
+    let hole = "selected terrain has 1 missing cells";
+    assert!(view["missing"].to_string().contains(hole), "{view}");
+    let finish = json!({"draft_id": view["draft_id"], "version": 1}).to_string();
+    assert!(plans::assert_tool_error(client.call("draft_finish", &finish)).contains(hole));
+    // Eleven rows from every row, as the map counts them, then the part shown again.
+    for top in 1..19 {
+        let north = |row: u32| 6_600_250.0 - f64::from(row) * 0.1;
+        let mut area = json!({"min_easting_m": 700_000.0 + 7.0 * 0.1, "max_easting_m": 700_000.0 + 39.0 * 0.1,
+            "min_northing_m": north(top + 11), "max_northing_m": north(top)});
+        for _ in 0..2 {
+            let answers =
+                json!({"terrain": {"artefact_sha256": artefact, "requested_extent": area}});
+            let change = json!({"draft_id": view["draft_id"], "version": 1, "answers": answers, "preview": true});
+            let kept = plans::structured(client.call("draft_answer", &change.to_string()));
+            assert!(!asked(&kept).contains(&"terrain"));
+            let ground = &kept["ground"];
+            assert_eq!([&ground["columns"], &ground["rows"]], [32, 11], "{ground}");
+            area = ground["extent"].clone();
+        }
     }
 }
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { message, say, t } from '../lang/index.ts'
 import { errorMessage, json } from '../studio/api.ts'
 import type { Study } from '../studio/api.ts'
+import { NumberInput } from '../studio/ui.tsx'
 import { fieldNames, fromSettings, toSettings } from './settings.ts'
 import type { Settings } from './settings.ts'
 
@@ -34,11 +35,11 @@ export function SettingsEditor({ study, locked, change, onPendingChange }: Props
   }
   function field(key: Exclude<keyof Settings, 'saved'>, type: 'text' | 'decimal' = 'decimal') {
     const label = s.labels[key]
+    const box = { 'aria-label': label, 'data-default': initial[key] || s.noLimit, 'data-rationale': s.reasons[key], value: values[key] }
+    const change = (value: string) => edit({ ...typed, [key]: value })
     return <label className="editor-field">
       <span>{label}</span>
-      <input inputMode={type} autoComplete="off" aria-label={label}
-        data-default={initial[key] || s.noLimit} data-rationale={s.reasons[key]} value={values[key]}
-        onChange={event => edit({ ...typed, [key]: event.target.value })} />
+      {type === 'text' ? <input autoComplete="off" {...box} onChange={event => change(event.target.value)} /> : <NumberInput {...box} change={change} />}
       <small><b>{initial[key] === values[key] ? s.prefilled : s.edited}</b> · {s.reasons[key]}</small>
     </label>
   }

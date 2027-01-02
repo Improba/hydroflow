@@ -67,7 +67,7 @@ export const draft = {
     source: 'Where does this value come from?',
   },
   question: {
-    duration: 'How long to simulate', unit: 'Unit', min: 'minutes', h: 'hours', threshold: 'Count the time above this depth (m)',
+    duration: 'How long to simulate', unit: 'Unit', min: 'minutes', h: 'hours', s: 'seconds', threshold: 'Count the time above this depth (m)',
     places: 'Places to follow', placesHint: 'You get the highest depth there.',
     add: 'Add a place', none: 'No place for now', noneSaved: 'No place to follow.', name: 'Name of the place', easting: 'Easting (m)', northing: 'Northing (m)',
     save: 'Save this place', remove: 'Remove', removeOutside: (names: string) => `Remove every place outside the ground: ${names}`, where: 'Click the map, or type the position.',

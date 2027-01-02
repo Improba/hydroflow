@@ -61,6 +61,12 @@ export async function importedDomain(input: {
   return { domain, facts: importFacts(report, input.artefact_sha256) }
 }
 
+/** The ground to draw. A cell without a height is not a number. */
+export async function terrainMap(input: Parameters<typeof importedDomain>[0], signal: AbortSignal) {
+  const { terrain, ...domain } = await post<Domain & { terrain: { elevation_m: (number | null)[] } }>('studio/terrain/map', input, signal)
+  return { ...domain, terrain: { kind: 'grid' as const, elevation_m: terrain.elevation_m.map(height => height ?? NaN) } }
+}
+
 export async function ignDomain(input: {
   requested_extent: Extent; cell_size_m: number; bed: Bed; allow_network: boolean
 }, signal: AbortSignal): Promise<TerrainCandidate> {

@@ -29,6 +29,9 @@ fn studio_resolves_imported_domains_by_digest_and_rejects_missing_cells() {
             .unwrap()
             .contains("missing cells")
     );
+    let drawn = server.post("/api/v1/studio/terrain/map", &request.to_string());
+    let heights = drawn.json(200)["terrain"]["elevation_m"].to_string();
+    assert!(heights.contains("null"), "{heights}");
     request["requested_extent"] = json!({
         "min_easting_m": 700000.75,
         "max_easting_m": 700003.25,
