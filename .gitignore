@@ -18,3 +18,4 @@ __pycache__/
 /validation/reports/campagne.json
 /validation/reports/partial/
 /validation/reports/control/
+front/tsconfig.tsbuildinfo
